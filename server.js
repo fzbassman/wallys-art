@@ -54,6 +54,7 @@ function seedDb() {
         id: "starter-hero",
         title: "Live Event Portfolio",
         category: "Live Events",
+        artist: "Eric Wallengren",
         caption: "Replace this starter image with a strong event frame, concert moment, street scene, landscape, or sky photograph.",
         filename: "/assets/hero-concert.png",
         featured: true,
@@ -176,6 +177,7 @@ async function handleUpload(req, res) {
       id,
       title: images.length > 1 ? `${baseTitle} ${index + 1}` : baseTitle,
       category: cleanText(fields.category, 40) || "Live Events",
+      artist: cleanText(fields.artist, 90) || "Unspecified artist",
       caption: cleanText(fields.caption, 280),
       filename: `/uploads/${storedName}`,
       featured: fields.featured === "on" && index === 0,
@@ -225,7 +227,10 @@ async function handleInquiry(req, res) {
 }
 
 function shareText(photo, platform) {
-  const base = `${photo.title} by Eric Wallengren Photography`;
+  const subject = photo.artist && photo.artist !== photo.title
+    ? `${photo.artist} - ${photo.title}`
+    : photo.title;
+  const base = `${subject || photo.title} by Eric Wallengren Photography`;
   const caption = photo.caption ? `${base}: ${photo.caption}` : base;
   const tags = "#liveeventphotography #concertphotography #streetphotography #landscapephotography #edinburghphotographer";
 

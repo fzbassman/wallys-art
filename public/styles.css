@@ -58,7 +58,6 @@ a {
 .brand-mark {
   align-items: center;
   background: var(--accent);
-  color: #fffaf0;
   display: inline-flex;
   font-size: 12px;
   height: 34px;
@@ -270,6 +269,7 @@ button {
   height: 100%;
   inset: 0;
   object-fit: cover;
+  object-position: center top;
   position: absolute;
   transition: transform 280ms ease, filter 280ms ease;
   width: 100%;
@@ -291,32 +291,10 @@ button {
   z-index: 1;
 }
 
-.event-feature small,
-.event-feature em,
-.event-feature b {
-  color: rgba(255, 250, 240, 0.76);
-  font-size: 12px;
-  font-style: normal;
-  font-weight: 900;
-  text-transform: uppercase;
-}
-
 .event-feature strong {
   color: #fffaf0;
   font-size: clamp(26px, 3.8vw, 46px);
   line-height: 1;
-}
-
-.event-feature em {
-  font-size: 16px;
-  line-height: 1.25;
-  text-transform: none;
-}
-
-.event-feature b {
-  color: rgba(255, 250, 240, 0.62);
-  line-height: 1.35;
-  text-transform: none;
 }
 
 .dark-copy {
@@ -444,10 +422,9 @@ button {
 
 .photo-body h3 {
   font-size: 20px;
-  margin-bottom: 8px;
+  margin-bottom: 0;
 }
 
-.photo-body p,
 .note-panel p,
 .status {
   color: var(--muted);
@@ -704,4 +681,3 @@ select:focus {
     gap: 8px;
   }
 }
-  color: #fffaf0;
