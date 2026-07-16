@@ -1,5 +1,7 @@
 let photos = [];
 let selectedPlatform = "facebook";
+let lightboxPhotos = [];
+let lightboxIndex = -1;
 
 const gallery = document.querySelector("#gallery");
 const miscellaneousGallery = document.querySelector("#miscellaneousGallery");
@@ -67,6 +69,10 @@ function eventMetadata(photo) {
 
 function photoById(id) {
   return photos.find((photo) => photo.id === id);
+}
+
+function photosByIds(ids) {
+  return ids.map((id) => photoById(id)).filter(Boolean);
 }
 
 function photoLabel(photo) {
@@ -186,20 +192,39 @@ function renderMiscellaneousGallery() {
   `).join("");
 }
 
-function openLightbox(photo) {
+function showLightboxPhoto(index) {
+  if (!lightboxPhotos.length) return;
+  lightboxIndex = (index + lightboxPhotos.length) % lightboxPhotos.length;
+  const photo = lightboxPhotos[lightboxIndex];
   if (!photo) return;
+  lightbox.classList.toggle("is-single", lightboxPhotos.length < 2);
   lightboxImage.src = photo.filename;
   lightboxImage.alt = photo.title;
   lightboxTitle.textContent = photo.title;
   lightboxCaption.textContent = [photo.artist, photo.caption || photo.category].filter(Boolean).join(" - ");
+}
+
+function openLightbox(photo, galleryPhotos = []) {
+  if (!photo) return;
+  lightboxPhotos = galleryPhotos.length ? galleryPhotos : [photo];
+  const index = lightboxPhotos.findIndex((item) => item.id === photo.id);
+  showLightboxPhoto(index === -1 ? 0 : index);
   lightbox.setAttribute("aria-hidden", "false");
   document.body.classList.add("lightbox-open");
 }
 
 function closeLightbox() {
   lightbox.setAttribute("aria-hidden", "true");
+  lightbox.classList.remove("is-single");
   document.body.classList.remove("lightbox-open");
   lightboxImage.src = "";
+  lightboxPhotos = [];
+  lightboxIndex = -1;
+}
+
+function moveLightbox(step) {
+  if (lightbox.getAttribute("aria-hidden") === "true" || lightboxPhotos.length < 2) return;
+  showLightboxPhoto(lightboxIndex + step);
 }
 
 function renderShareOptions() {
@@ -246,7 +271,17 @@ artistIndex.addEventListener("click", (event) => {
 document.addEventListener("click", (event) => {
   const opener = event.target.closest("[data-photo-id]");
   if (opener) {
-    openLightbox(photoById(opener.dataset.photoId));
+    const galleryElement = opener.closest(".gallery");
+    const galleryPhotoIds = galleryElement
+      ? [...galleryElement.querySelectorAll("[data-photo-id]")].map((item) => item.dataset.photoId)
+      : [];
+    openLightbox(photoById(opener.dataset.photoId), photosByIds(galleryPhotoIds));
+    return;
+  }
+
+  const nav = event.target.closest("[data-lightbox-step]");
+  if (nav) {
+    moveLightbox(Number(nav.dataset.lightboxStep));
     return;
   }
 
@@ -257,6 +292,8 @@ document.addEventListener("click", (event) => {
 
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") closeLightbox();
+  if (event.key === "ArrowLeft") moveLightbox(-1);
+  if (event.key === "ArrowRight") moveLightbox(1);
 });
 
 document.querySelector(".segmented").addEventListener("click", async (event) => {
