@@ -26,9 +26,9 @@
       <section class="hero">
         <img class="hero-image" src="/uploads/3d1d82fa-a2dd-4697-8e51-4ad3c70f5c71.jpg" alt="Jesse McCartney performing live at The Complex in Salt Lake City">
         <div class="hero-overlay">
-          <p class="eyebrow">Live event photography</p>
+          <p class="eyebrow">Edinburgh / Salt Lake City</p>
           <h1>Eric Wallengren Photography</h1>
-          <p class="hero-copy">Edinburgh-based live event photographer covering concerts, street moments, landscapes, and sky photography, with artist credits including Toto, Steve Vai, Joe Satriani, Louise Goffin, Jackson Browne, Christopher Cross, Grace Potter, Therese Curatolo, and numerous Salt Lake City artists.</p>
+          <p class="hero-copy">Live event, concert, street, landscape, and sky photography with a bias toward atmosphere, motion, and the frame that still feels loud after the room goes quiet.</p>
           <div class="hero-actions">
             <a class="button primary" href="#work">View work</a>
             <a class="button secondary" href="#inquire">Start a query</a>
@@ -54,23 +54,13 @@
         </div>
       </section>
 
-      <section class="section credentials-section" aria-label="Live event photography credentials">
+      <section class="section artist-index-section" aria-label="Live event photo index">
         <div class="section-heading">
-          <p class="eyebrow">Artist credits</p>
-          <h2>Live work, real atmosphere</h2>
+          <p class="eyebrow">Live events</p>
+          <h2>Artist and event samples</h2>
         </div>
-        <div class="credit-grid">
-          <span>Toto</span>
-          <span>Steve Vai</span>
-          <span>Joe Satriani</span>
-          <span>Louise Goffin</span>
-          <span>Jackson Browne</span>
-          <span>Christopher Cross</span>
-          <span>Grace Potter</span>
-          <span>Therese Curatolo</span>
-          <span>Salt Lake City artists</span>
-        </div>
-        <p class="credentials-copy">After years photographing artists, live events, streets, landscapes, and skies in Salt Lake City, Eric is now based in Edinburgh and available for concerts, festivals, venue coverage, editorial assignments, and atmospheric event photography across Scotland.</p>
+        <p class="section-copy dark-copy">Live Events are grouped from your captions using artist, event. Select an event to jump to its images.</p>
+        <div class="event-feature-grid" id="artistIndex" aria-live="polite"></div>
       </section>
 
       <section class="section work-section" id="work">
@@ -95,50 +85,53 @@
 
       <section class="section studio-section" id="studio">
         <div class="section-heading">
-          <p class="eyebrow">Local studio</p>
-          <h2>Upload photos</h2>
+          <p class="eyebrow">Admin tools</p>
+          <h2>Local studio</h2>
         </div>
-        <div class="tool-grid">
-          <form class="tool-panel" id="uploadForm">
-            <label>
-              Admin token
-              <input name="token" type="password" autocomplete="off" value="local-dev-token">
-            </label>
-            <label>
-              Images
-              <input name="photo" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple required>
-            </label>
-            <div class="form-row">
+        <details class="admin-drawer">
+          <summary>Open upload and promotion tools</summary>
+          <div class="tool-grid admin-tool-grid">
+            <form class="tool-panel" id="uploadForm">
               <label>
-                Title
-                <input name="title" type="text" maxlength="90" placeholder="Golden hour set" required>
+                Admin token
+                <input name="token" type="password" autocomplete="off" value="local-dev-token">
               </label>
               <label>
-                Category
-                <select name="category" required>
-                  <option value="Live Events">Live Events</option>
-                  <option value="Miscellaneous">Miscellaneous</option>
-                </select>
+                Images
+                <input name="photo" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple required>
               </label>
-            </div>
-            <label>
-              Caption
-              <textarea name="caption" rows="4" maxlength="280" placeholder="Artist, venue, street, landscape, sky, lighting, or atmosphere note."></textarea>
-            </label>
-            <label class="check">
-              <input name="featured" type="checkbox">
-              <span>Feature this image</span>
-            </label>
-            <button class="button primary" type="submit">Upload photo</button>
-            <p class="status" id="uploadStatus" role="status"></p>
-          </form>
+              <div class="form-row">
+                <label>
+                  Title
+                  <input name="title" type="text" maxlength="90" placeholder="Golden hour set" required>
+                </label>
+                <label>
+                  Category
+                  <select name="category" required>
+                    <option value="Live Events">Live Events</option>
+                    <option value="Miscellaneous">Miscellaneous</option>
+                  </select>
+                </label>
+              </div>
+              <label>
+                Caption
+                <textarea name="caption" rows="4" maxlength="280" placeholder="Artist, venue, street, landscape, sky, lighting, or atmosphere note."></textarea>
+              </label>
+              <label class="check">
+                <input name="featured" type="checkbox">
+                <span>Feature this image</span>
+              </label>
+              <button class="button primary" type="submit">Upload photo</button>
+              <p class="status" id="uploadStatus" role="status"></p>
+            </form>
 
-          <div class="tool-panel note-panel">
-            <h3>Local testing setup</h3>
-            <p>Uploaded photos persist in <code>data/uploads</code>. Metadata and inquiries persist in <code>data/db.json</code>.</p>
-            <p>Email notifications are sent to Mailpit inside Docker. Open the Mailpit inbox at <a href="http://localhost:8025" target="_blank" rel="noreferrer">localhost:8025</a>.</p>
+            <div class="tool-panel note-panel">
+              <h3>Local testing setup</h3>
+              <p>Uploaded photos persist in <code>data/uploads</code>. Metadata and inquiries persist in <code>data/db.json</code>.</p>
+              <p>Email notifications are sent to Mailpit inside Docker. Open the Mailpit inbox at <a href="http://localhost:8025" target="_blank" rel="noreferrer">localhost:8025</a>.</p>
+            </div>
           </div>
-        </div>
+        </details>
       </section>
 
       <section class="section promote-section" id="promote">
@@ -225,6 +218,17 @@
       <span>Eric Wallengren Photography</span>
       <span>Edinburgh, Scotland &middot; <a href="mailto:fzbassman@yahoo.com">fzbassman@yahoo.com</a> &middot; <a href="tel:+447956086098">+44 7956 086098</a></span>
     </footer>
+
+    <div class="lightbox" id="lightbox" aria-hidden="true">
+      <button class="lightbox-close" type="button" aria-label="Close image">Close</button>
+      <figure>
+        <img id="lightboxImage" src="" alt="">
+        <figcaption>
+          <strong id="lightboxTitle"></strong>
+          <span id="lightboxCaption"></span>
+        </figcaption>
+      </figure>
+    </div>
 
     <script src="/app.js"></script>
   </body>
