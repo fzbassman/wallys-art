@@ -1,0 +1,22 @@
+services:
+  site:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: "3000"
+      ADMIN_TOKEN: "local-dev-token"
+      SITE_EMAIL: "fzbassman@yahoo.com"
+      SMTP_HOST: "mailpit"
+      SMTP_PORT: "1025"
+      SMTP_FROM: "Eric Wallengren Photography <no-reply@eric-wallengren.local>"
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      - mailpit
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "8025:8025"
+      - "1025:1025"

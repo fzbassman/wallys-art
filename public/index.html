@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Eric Wallengren Photography</title>
+    <meta name="description" content="Live event, concert, street, landscape, and sky photography portfolio for Eric Wallengren in Edinburgh, Scotland.">
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="Eric Wallengren Photography home">
+        <span class="brand-mark">EW</span>
+        <span>Eric Wallengren</span>
+      </a>
+      <nav class="nav" aria-label="Primary navigation">
+        <a href="#work">Work</a>
+        <a href="#miscellaneous">Miscellaneous</a>
+        <a href="#studio">Upload</a>
+        <a href="#promote">Promote</a>
+        <a href="#inquire">Inquire</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <img class="hero-image" src="/uploads/3d1d82fa-a2dd-4697-8e51-4ad3c70f5c71.jpg" alt="Jesse McCartney performing live at The Complex in Salt Lake City">
+        <div class="hero-overlay">
+          <p class="eyebrow">Live event photography</p>
+          <h1>Eric Wallengren Photography</h1>
+          <p class="hero-copy">Edinburgh-based live event photographer covering concerts, street moments, landscapes, and sky photography, with artist credits including Toto, Steve Vai, Joe Satriani, Louise Goffin, Jackson Browne, Christopher Cross, Grace Potter, Therese Curatolo, and numerous Salt Lake City artists.</p>
+          <div class="hero-actions">
+            <a class="button primary" href="#work">View work</a>
+            <a class="button secondary" href="#inquire">Start a query</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="section intro" aria-label="Portfolio tools">
+        <div>
+          <span class="metric">01</span>
+          <h2>Events</h2>
+          <p>Showcase concerts, festivals, street scenes, landscapes, skies, and live moments with a focused gallery.</p>
+        </div>
+        <div>
+          <span class="metric">02</span>
+          <h2>Promote</h2>
+          <p>Generate platform-ready captions for Facebook, Instagram, and Threads from selected images.</p>
+        </div>
+        <div>
+          <span class="metric">03</span>
+          <h2>Book</h2>
+          <p>Capture venue, promoter, artist, editorial, and event inquiries with local email testing through Mailpit.</p>
+        </div>
+      </section>
+
+      <section class="section credentials-section" aria-label="Live event photography credentials">
+        <div class="section-heading">
+          <p class="eyebrow">Artist credits</p>
+          <h2>Live work, real atmosphere</h2>
+        </div>
+        <div class="credit-grid">
+          <span>Toto</span>
+          <span>Steve Vai</span>
+          <span>Joe Satriani</span>
+          <span>Louise Goffin</span>
+          <span>Jackson Browne</span>
+          <span>Christopher Cross</span>
+          <span>Grace Potter</span>
+          <span>Therese Curatolo</span>
+          <span>Salt Lake City artists</span>
+        </div>
+        <p class="credentials-copy">After years photographing artists, live events, streets, landscapes, and skies in Salt Lake City, Eric is now based in Edinburgh and available for concerts, festivals, venue coverage, editorial assignments, and atmospheric event photography across Scotland.</p>
+      </section>
+
+      <section class="section work-section" id="work">
+        <div class="section-heading">
+          <p class="eyebrow">Selected work</p>
+          <h2>Gallery</h2>
+        </div>
+        <div class="filter-bar" role="list" aria-label="Gallery categories">
+          <button class="chip is-active" data-filter="all" type="button">All</button>
+        </div>
+        <div class="gallery" id="gallery" aria-live="polite"></div>
+      </section>
+
+      <section class="section miscellaneous-section" id="miscellaneous">
+        <div class="section-heading">
+          <p class="eyebrow">Miscellaneous</p>
+          <h2>Beyond the live room</h2>
+        </div>
+        <p class="section-copy">A quieter body of work for landscapes, skies, weather, street scenes, and places with their own atmosphere.</p>
+        <div class="gallery miscellaneous-gallery" id="miscellaneousGallery" aria-live="polite"></div>
+      </section>
+
+      <section class="section studio-section" id="studio">
+        <div class="section-heading">
+          <p class="eyebrow">Local studio</p>
+          <h2>Upload photos</h2>
+        </div>
+        <div class="tool-grid">
+          <form class="tool-panel" id="uploadForm">
+            <label>
+              Admin token
+              <input name="token" type="password" autocomplete="off" value="local-dev-token">
+            </label>
+            <label>
+              Images
+              <input name="photo" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple required>
+            </label>
+            <div class="form-row">
+              <label>
+                Title
+                <input name="title" type="text" maxlength="90" placeholder="Golden hour set" required>
+              </label>
+              <label>
+                Category
+                <select name="category" required>
+                  <option value="Live Events">Live Events</option>
+                  <option value="Miscellaneous">Miscellaneous</option>
+                </select>
+              </label>
+            </div>
+            <label>
+              Caption
+              <textarea name="caption" rows="4" maxlength="280" placeholder="Artist, venue, street, landscape, sky, lighting, or atmosphere note."></textarea>
+            </label>
+            <label class="check">
+              <input name="featured" type="checkbox">
+              <span>Feature this image</span>
+            </label>
+            <button class="button primary" type="submit">Upload photo</button>
+            <p class="status" id="uploadStatus" role="status"></p>
+          </form>
+
+          <div class="tool-panel note-panel">
+            <h3>Local testing setup</h3>
+            <p>Uploaded photos persist in <code>data/uploads</code>. Metadata and inquiries persist in <code>data/db.json</code>.</p>
+            <p>Email notifications are sent to Mailpit inside Docker. Open the Mailpit inbox at <a href="http://localhost:8025" target="_blank" rel="noreferrer">localhost:8025</a>.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section promote-section" id="promote">
+        <div class="section-heading">
+          <p class="eyebrow">Promotion desk</p>
+          <h2>Social posts</h2>
+        </div>
+        <div class="tool-grid">
+          <div class="tool-panel">
+            <label>
+              Photo
+              <select id="sharePhoto"></select>
+            </label>
+            <div class="segmented" aria-label="Social platform">
+              <button class="is-active" data-platform="facebook" type="button">Facebook</button>
+              <button data-platform="instagram" type="button">Instagram</button>
+              <button data-platform="threads" type="button">Threads</button>
+            </div>
+            <label>
+              Caption
+              <textarea id="shareText" rows="7" readonly></textarea>
+            </label>
+            <div class="button-row">
+              <button class="button primary" id="copyCaption" type="button">Copy caption</button>
+              <a class="button secondary" id="openShare" href="#" target="_blank" rel="noreferrer">Open share</a>
+            </div>
+            <p class="status" id="shareStatus" role="status"></p>
+          </div>
+
+          <div class="tool-panel note-panel">
+            <h3>Platform notes</h3>
+            <p>Facebook and Threads support browser share intents. Instagram still works best by copying the caption and uploading the image from your phone or Meta Business Suite.</p>
+            <p>This local version prepares the assets and wording; production can add richer Open Graph images and analytics once hosting is chosen.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section inquiry-section" id="inquire">
+        <div class="section-heading">
+          <p class="eyebrow">Bookings and queries</p>
+          <h2>Start a conversation</h2>
+        </div>
+        <div class="tool-grid">
+          <form class="inquiry-form" id="inquiryForm">
+            <div class="form-row">
+              <label>
+                Name
+                <input name="name" type="text" autocomplete="name" required>
+              </label>
+              <label>
+                Email
+                <input name="email" type="email" autocomplete="email" required>
+              </label>
+            </div>
+            <div class="form-row">
+              <label>
+                Shoot type
+                <input name="shootType" type="text" placeholder="Live event, concert, street, landscape, sky, editorial">
+              </label>
+              <label>
+                Preferred date
+                <input name="date" type="text" placeholder="Flexible, or a specific date">
+              </label>
+            </div>
+            <label>
+              Message
+              <textarea name="message" rows="5" required placeholder="Tell me about the event, location, date, access needs, atmosphere, and deliverables."></textarea>
+            </label>
+            <button class="button primary" type="submit">Send inquiry</button>
+            <p class="status" id="inquiryStatus" role="status"></p>
+          </form>
+
+          <aside class="tool-panel contact-panel" aria-label="Direct contact details">
+            <h3>Eric Wallengren</h3>
+            <p>Live event, concert, street, landscape, and sky photographer based in Edinburgh, Scotland.</p>
+            <a href="mailto:fzbassman@yahoo.com">fzbassman@yahoo.com</a>
+            <a href="tel:+447956086098">+44 7956 086098</a>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Eric Wallengren Photography</span>
+      <span>Edinburgh, Scotland &middot; <a href="mailto:fzbassman@yahoo.com">fzbassman@yahoo.com</a> &middot; <a href="tel:+447956086098">+44 7956 086098</a></span>
+    </footer>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

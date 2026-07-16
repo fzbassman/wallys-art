@@ -1,0 +1,12 @@
+{
+  "name": "wallys-art",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local Docker-first photography portfolio and inquiry site.",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
