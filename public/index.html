@@ -57,9 +57,9 @@
       <section class="section artist-index-section" aria-label="Live event photo index">
         <div class="section-heading">
           <p class="eyebrow">Live events</p>
-          <h2>Artist and event samples</h2>
+          <h2>Artist samples</h2>
         </div>
-        <p class="section-copy dark-copy">Live Events are grouped from your captions using artist, event. Select an event to jump to its images.</p>
+        <p class="section-copy dark-copy">Live Events are grouped by artist. Select an artist to jump to their images.</p>
         <div class="event-feature-grid" id="artistIndex" aria-live="polite"></div>
       </section>
 
@@ -106,6 +106,12 @@
                   <input name="title" type="text" maxlength="90" placeholder="Golden hour set" required>
                 </label>
                 <label>
+                  Artist
+                  <input name="artist" type="text" maxlength="90" placeholder="Steve Vai">
+                </label>
+              </div>
+              <div class="form-row">
+                <label>
                   Category
                   <select name="category" required>
                     <option value="Live Events">Live Events</option>
@@ -115,7 +121,7 @@
               </div>
               <label>
                 Caption
-                <textarea name="caption" rows="4" maxlength="280" placeholder="Artist, venue, street, landscape, sky, lighting, or atmosphere note."></textarea>
+                <textarea name="caption" rows="4" maxlength="280" placeholder="Venue, event, location, street, landscape, sky, lighting, or atmosphere note."></textarea>
               </label>
               <label class="check">
                 <input name="featured" type="checkbox">

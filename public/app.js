@@ -51,6 +51,13 @@ function liveEventPhotos() {
 }
 
 function eventMetadata(photo) {
+  if (photo.artist) {
+    return {
+      artist: photo.artist,
+      event: photo.caption || "Unspecified event"
+    };
+  }
+
   const [artist, ...eventParts] = String(photo.caption || "").split(",");
   return {
     artist: artist?.trim() || "Unspecified artist",
@@ -60,6 +67,15 @@ function eventMetadata(photo) {
 
 function photoById(id) {
   return photos.find((photo) => photo.id === id);
+}
+
+function photoLabel(photo) {
+  if (photo.artist && photo.artist !== photo.title) return `${photo.artist} - ${photo.title}`;
+  return photo.title || photo.artist || "Untitled photo";
+}
+
+function normalizedName(value) {
+  return String(value || "").replace(/\s+/g, " ").trim().toLowerCase();
 }
 
 function renderFilters() {
@@ -76,10 +92,9 @@ function renderArtistIndex() {
   const groups = new Map();
 
   liveEventPhotos().forEach((photo) => {
-    const { artist, event } = eventMetadata(photo);
-    if (!groups.has(artist)) groups.set(artist, new Map());
-    if (!groups.get(artist).has(event)) groups.get(artist).set(event, []);
-    groups.get(artist).get(event).push(photo);
+    const { artist } = eventMetadata(photo);
+    if (!groups.has(artist)) groups.set(artist, []);
+    groups.get(artist).push(photo);
   });
 
   if (!groups.size) {
@@ -89,23 +104,20 @@ function renderArtistIndex() {
 
   artistIndex.innerHTML = [...groups.entries()]
     .sort(([a], [b]) => a.localeCompare(b))
-    .map(([artist, events]) => `
-      ${[...events.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([event, eventPhotos]) => {
-        const subjects = [...new Set(eventPhotos.map((photo) => photo.title).filter(Boolean))].join(", ");
-        const cover = eventPhotos.find((photo) => photo.featured) || eventPhotos[0];
-        return `
-          <button class="event-feature" data-artist="${escapeHtml(artist)}" data-event="${escapeHtml(event)}" type="button">
-            <img src="${escapeHtml(cover.filename)}" alt="${escapeHtml(`${artist}, ${event}`)}">
-            <span>
-              <small>${eventPhotos.length} ${eventPhotos.length === 1 ? "image" : "images"}</small>
-              <strong>${escapeHtml(artist)}</strong>
-              <em>${escapeHtml(event)}</em>
-              <b>${escapeHtml(subjects)}</b>
-            </span>
-          </button>
-        `;
-      }).join("")}
-    `).join("");
+    .map(([artist, artistPhotos]) => {
+      const normalizedArtist = normalizedName(artist);
+      const cover = artistPhotos.find((photo) => normalizedName(photo.title) === normalizedArtist)
+        || artistPhotos.find((photo) => photo.featured)
+        || artistPhotos[0];
+      return `
+        <button class="event-feature" data-artist="${escapeHtml(artist)}" type="button">
+          <img src="${escapeHtml(cover.filename)}" alt="${escapeHtml(artist)}">
+          <span>
+            <strong>${escapeHtml(artist)}</strong>
+          </span>
+        </button>
+      `;
+    }).join("");
 }
 
 function renderGallery(filter) {
@@ -121,21 +133,20 @@ function renderGallery(filter) {
         <img src="${escapeHtml(photo.filename)}" alt="${escapeHtml(photo.title)}">
       </button>
       <div class="photo-body">
-        <div class="photo-meta">${escapeHtml(photo.category)}${photo.featured ? " · Featured" : ""}</div>
+        <div class="photo-meta">${escapeHtml([photo.category, photo.artist].filter(Boolean).join(" · "))}${photo.featured ? " · Featured" : ""}</div>
         <h3>${escapeHtml(photo.title)}</h3>
-        <p>${escapeHtml(photo.caption || "Ready for a caption, client story, or location note.")}</p>
       </div>
     </article>
   `).join("");
 }
 
-function renderEventGallery(artist, event) {
+function renderArtistGallery(artist) {
   const visible = liveEventPhotos().filter((photo) => {
     const metadata = eventMetadata(photo);
-    return metadata.artist === artist && metadata.event === event;
+    return metadata.artist === artist;
   });
   if (!visible.length) {
-    gallery.innerHTML = `<p class="gallery-empty">No photos for ${escapeHtml(artist)}, ${escapeHtml(event)} yet.</p>`;
+    gallery.innerHTML = `<p class="gallery-empty">No photos for ${escapeHtml(artist)} yet.</p>`;
     return;
   }
 
@@ -146,9 +157,8 @@ function renderEventGallery(artist, event) {
         <img src="${escapeHtml(photo.filename)}" alt="${escapeHtml(photo.title)}">
       </button>
       <div class="photo-body">
-        <div class="photo-meta">${escapeHtml(artist)} · ${escapeHtml(event)}</div>
+        <div class="photo-meta">${escapeHtml(artist)} · ${escapeHtml(photo.caption || "Live event")}</div>
         <h3>${escapeHtml(photo.title)}</h3>
-        <p>${escapeHtml(photo.caption || "Ready for a caption, client story, or location note.")}</p>
       </div>
     </article>
   `).join("");
@@ -169,9 +179,8 @@ function renderMiscellaneousGallery() {
         <img src="${escapeHtml(photo.filename)}" alt="${escapeHtml(photo.title)}">
       </button>
       <div class="photo-body">
-        <div class="photo-meta">${escapeHtml(photo.category)}${photo.featured ? " · Featured" : ""}</div>
+        <div class="photo-meta">${escapeHtml([photo.category, photo.artist].filter(Boolean).join(" · "))}${photo.featured ? " · Featured" : ""}</div>
         <h3>${escapeHtml(photo.title)}</h3>
-        <p>${escapeHtml(photo.caption || "Ready for a caption, location note, or atmosphere detail.")}</p>
       </div>
     </article>
   `).join("");
@@ -182,7 +191,7 @@ function openLightbox(photo) {
   lightboxImage.src = photo.filename;
   lightboxImage.alt = photo.title;
   lightboxTitle.textContent = photo.title;
-  lightboxCaption.textContent = photo.caption || photo.category;
+  lightboxCaption.textContent = [photo.artist, photo.caption || photo.category].filter(Boolean).join(" - ");
   lightbox.setAttribute("aria-hidden", "false");
   document.body.classList.add("lightbox-open");
 }
@@ -195,7 +204,7 @@ function closeLightbox() {
 
 function renderShareOptions() {
   sharePhoto.innerHTML = photos.map((photo) => (
-    `<option value="${escapeHtml(photo.id)}">${escapeHtml(photo.title)}</option>`
+    `<option value="${escapeHtml(photo.id)}">${escapeHtml(photoLabel(photo))}</option>`
   )).join("");
 }
 
@@ -229,9 +238,9 @@ filterBar.addEventListener("click", (event) => {
 });
 
 artistIndex.addEventListener("click", (event) => {
-  const button = event.target.closest("[data-event]");
+  const button = event.target.closest("[data-artist]");
   if (!button) return;
-  renderEventGallery(button.dataset.artist, button.dataset.event);
+  renderArtistGallery(button.dataset.artist);
 });
 
 document.addEventListener("click", (event) => {
