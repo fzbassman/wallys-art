@@ -4,6 +4,7 @@ let selectedPlatform = "facebook";
 const gallery = document.querySelector("#gallery");
 const miscellaneousGallery = document.querySelector("#miscellaneousGallery");
 const filterBar = document.querySelector(".filter-bar");
+const artistIndex = document.querySelector("#artistIndex");
 const uploadForm = document.querySelector("#uploadForm");
 const uploadStatus = document.querySelector("#uploadStatus");
 const inquiryForm = document.querySelector("#inquiryForm");
@@ -12,6 +13,10 @@ const sharePhoto = document.querySelector("#sharePhoto");
 const shareTextArea = document.querySelector("#shareText");
 const shareStatus = document.querySelector("#shareStatus");
 const openShare = document.querySelector("#openShare");
+const lightbox = document.querySelector("#lightbox");
+const lightboxImage = document.querySelector("#lightboxImage");
+const lightboxTitle = document.querySelector("#lightboxTitle");
+const lightboxCaption = document.querySelector("#lightboxCaption");
 
 async function requestJson(url, options = {}) {
   const response = await fetch(url, options);
@@ -33,11 +38,28 @@ function escapeHtml(value) {
 async function loadPhotos() {
   const data = await requestJson("/api/photos");
   photos = data.photos;
+  renderArtistIndex();
   renderFilters();
   renderGallery("all");
   renderMiscellaneousGallery();
   renderShareOptions();
   await refreshShareText();
+}
+
+function liveEventPhotos() {
+  return photos.filter((photo) => photo.category === "Live Events" && photo.id !== "starter-hero");
+}
+
+function eventMetadata(photo) {
+  const [artist, ...eventParts] = String(photo.caption || "").split(",");
+  return {
+    artist: artist?.trim() || "Unspecified artist",
+    event: eventParts.join(",").trim() || "Unspecified event"
+  };
+}
+
+function photoById(id) {
+  return photos.find((photo) => photo.id === id);
 }
 
 function renderFilters() {
@@ -50,6 +72,42 @@ function renderFilters() {
   )).join("");
 }
 
+function renderArtistIndex() {
+  const groups = new Map();
+
+  liveEventPhotos().forEach((photo) => {
+    const { artist, event } = eventMetadata(photo);
+    if (!groups.has(artist)) groups.set(artist, new Map());
+    if (!groups.get(artist).has(event)) groups.get(artist).set(event, []);
+    groups.get(artist).get(event).push(photo);
+  });
+
+  if (!groups.size) {
+    artistIndex.innerHTML = `<p class="gallery-empty">No Live Events photos yet.</p>`;
+    return;
+  }
+
+  artistIndex.innerHTML = [...groups.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([artist, events]) => `
+      ${[...events.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([event, eventPhotos]) => {
+        const subjects = [...new Set(eventPhotos.map((photo) => photo.title).filter(Boolean))].join(", ");
+        const cover = eventPhotos.find((photo) => photo.featured) || eventPhotos[0];
+        return `
+          <button class="event-feature" data-artist="${escapeHtml(artist)}" data-event="${escapeHtml(event)}" type="button">
+            <img src="${escapeHtml(cover.filename)}" alt="${escapeHtml(`${artist}, ${event}`)}">
+            <span>
+              <small>${eventPhotos.length} ${eventPhotos.length === 1 ? "image" : "images"}</small>
+              <strong>${escapeHtml(artist)}</strong>
+              <em>${escapeHtml(event)}</em>
+              <b>${escapeHtml(subjects)}</b>
+            </span>
+          </button>
+        `;
+      }).join("")}
+    `).join("");
+}
+
 function renderGallery(filter) {
   const visible = filter === "all" ? photos : photos.filter((photo) => photo.category === filter);
   if (!visible.length) {
@@ -59,7 +117,9 @@ function renderGallery(filter) {
 
   gallery.innerHTML = visible.map((photo) => `
     <article class="photo-card">
-      <img src="${escapeHtml(photo.filename)}" alt="${escapeHtml(photo.title)}">
+      <button class="photo-open" data-photo-id="${escapeHtml(photo.id)}" type="button">
+        <img src="${escapeHtml(photo.filename)}" alt="${escapeHtml(photo.title)}">
+      </button>
       <div class="photo-body">
         <div class="photo-meta">${escapeHtml(photo.category)}${photo.featured ? " · Featured" : ""}</div>
         <h3>${escapeHtml(photo.title)}</h3>
@@ -67,6 +127,32 @@ function renderGallery(filter) {
       </div>
     </article>
   `).join("");
+}
+
+function renderEventGallery(artist, event) {
+  const visible = liveEventPhotos().filter((photo) => {
+    const metadata = eventMetadata(photo);
+    return metadata.artist === artist && metadata.event === event;
+  });
+  if (!visible.length) {
+    gallery.innerHTML = `<p class="gallery-empty">No photos for ${escapeHtml(artist)}, ${escapeHtml(event)} yet.</p>`;
+    return;
+  }
+
+  document.querySelectorAll(".chip").forEach((item) => item.classList.remove("is-active"));
+  gallery.innerHTML = visible.map((photo) => `
+    <article class="photo-card">
+      <button class="photo-open" data-photo-id="${escapeHtml(photo.id)}" type="button">
+        <img src="${escapeHtml(photo.filename)}" alt="${escapeHtml(photo.title)}">
+      </button>
+      <div class="photo-body">
+        <div class="photo-meta">${escapeHtml(artist)} · ${escapeHtml(event)}</div>
+        <h3>${escapeHtml(photo.title)}</h3>
+        <p>${escapeHtml(photo.caption || "Ready for a caption, client story, or location note.")}</p>
+      </div>
+    </article>
+  `).join("");
+  document.querySelector("#work").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 function renderMiscellaneousGallery() {
@@ -79,7 +165,9 @@ function renderMiscellaneousGallery() {
 
   miscellaneousGallery.innerHTML = miscellaneous.map((photo) => `
     <article class="photo-card">
-      <img src="${escapeHtml(photo.filename)}" alt="${escapeHtml(photo.title)}">
+      <button class="photo-open" data-photo-id="${escapeHtml(photo.id)}" type="button">
+        <img src="${escapeHtml(photo.filename)}" alt="${escapeHtml(photo.title)}">
+      </button>
       <div class="photo-body">
         <div class="photo-meta">${escapeHtml(photo.category)}${photo.featured ? " · Featured" : ""}</div>
         <h3>${escapeHtml(photo.title)}</h3>
@@ -87,6 +175,22 @@ function renderMiscellaneousGallery() {
       </div>
     </article>
   `).join("");
+}
+
+function openLightbox(photo) {
+  if (!photo) return;
+  lightboxImage.src = photo.filename;
+  lightboxImage.alt = photo.title;
+  lightboxTitle.textContent = photo.title;
+  lightboxCaption.textContent = photo.caption || photo.category;
+  lightbox.setAttribute("aria-hidden", "false");
+  document.body.classList.add("lightbox-open");
+}
+
+function closeLightbox() {
+  lightbox.setAttribute("aria-hidden", "true");
+  document.body.classList.remove("lightbox-open");
+  lightboxImage.src = "";
 }
 
 function renderShareOptions() {
@@ -122,6 +226,28 @@ filterBar.addEventListener("click", (event) => {
   document.querySelectorAll(".chip").forEach((item) => item.classList.remove("is-active"));
   button.classList.add("is-active");
   renderGallery(button.dataset.filter);
+});
+
+artistIndex.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-event]");
+  if (!button) return;
+  renderEventGallery(button.dataset.artist, button.dataset.event);
+});
+
+document.addEventListener("click", (event) => {
+  const opener = event.target.closest("[data-photo-id]");
+  if (opener) {
+    openLightbox(photoById(opener.dataset.photoId));
+    return;
+  }
+
+  if (event.target.closest(".lightbox-close") || event.target === lightbox) {
+    closeLightbox();
+  }
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") closeLightbox();
 });
 
 document.querySelector(".segmented").addEventListener("click", async (event) => {
