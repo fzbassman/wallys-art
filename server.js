@@ -175,7 +175,7 @@ async function handleUpload(req, res) {
 
     photos.push({
       id,
-      title: images.length > 1 ? `${baseTitle} ${index + 1}` : baseTitle,
+      title: baseTitle,
       category: cleanText(fields.category, 40) || "Live Events",
       artist: cleanText(fields.artist, 90) || "Unspecified artist",
       caption: cleanText(fields.caption, 280),
