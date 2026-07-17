@@ -8,6 +8,10 @@ const miscellaneousGallery = document.querySelector("#miscellaneousGallery");
 const filterBar = document.querySelector(".filter-bar");
 const artistIndex = document.querySelector("#artistIndex");
 const uploadForm = document.querySelector("#uploadForm");
+const uploadCategory = document.querySelector("#uploadCategory");
+const uploadArtist = document.querySelector("#uploadArtist");
+const uploadArtistLabel = document.querySelector("#uploadArtistLabel span");
+const uploadArtistOptions = document.querySelector("#uploadArtistOptions");
 const uploadStatus = document.querySelector("#uploadStatus");
 const inquiryForm = document.querySelector("#inquiryForm");
 const inquiryStatus = document.querySelector("#inquiryStatus");
@@ -45,6 +49,7 @@ async function loadPhotos() {
   renderGallery("all");
   renderMiscellaneousGallery();
   renderShareOptions();
+  renderUploadArtistOptions();
   await refreshShareText();
 }
 
@@ -82,6 +87,27 @@ function photoLabel(photo) {
 
 function normalizedName(value) {
   return String(value || "").replace(/\s+/g, " ").trim().toLowerCase();
+}
+
+function artistsForCategory(category) {
+  const names = new Map();
+  photos
+    .filter((photo) => photo.category === category && photo.artist)
+    .forEach((photo) => {
+      const key = normalizedName(photo.artist);
+      if (key && !names.has(key)) names.set(key, photo.artist);
+    });
+  return [...names.values()].sort((a, b) => a.localeCompare(b));
+}
+
+function renderUploadArtistOptions() {
+  const category = uploadCategory.value;
+  const isMiscellaneous = category === "Miscellaneous";
+  uploadArtistLabel.textContent = isMiscellaneous ? "Subject" : "Artist / collection";
+  uploadArtist.placeholder = isMiscellaneous ? "Edinburgh skyline" : "Steve Vai";
+  uploadArtistOptions.innerHTML = artistsForCategory(category)
+    .map((artist) => `<option value="${escapeHtml(artist)}"></option>`)
+    .join("");
 }
 
 function renderFilters() {
@@ -308,6 +334,11 @@ document.querySelector(".segmented").addEventListener("click", async (event) => 
 
 sharePhoto.addEventListener("change", refreshShareText);
 
+uploadCategory.addEventListener("change", () => {
+  uploadArtist.value = "";
+  renderUploadArtistOptions();
+});
+
 document.querySelector("#copyCaption").addEventListener("click", async () => {
   await navigator.clipboard.writeText(shareTextArea.value);
   shareStatus.textContent = "Caption copied.";
@@ -318,6 +349,7 @@ uploadForm.addEventListener("submit", async (event) => {
   uploadStatus.textContent = "Uploading...";
   const formData = new FormData(uploadForm);
   const token = formData.get("token");
+  const category = formData.get("category");
   formData.delete("token");
 
   try {
@@ -328,6 +360,7 @@ uploadForm.addEventListener("submit", async (event) => {
     });
     uploadForm.reset();
     uploadForm.elements.token.value = token;
+    uploadForm.elements.category.value = category;
     uploadStatus.textContent = `${result.photos.length} ${result.photos.length === 1 ? "photo" : "photos"} uploaded.`;
     await loadPhotos();
   } catch (error) {

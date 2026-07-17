@@ -102,26 +102,25 @@
               </label>
               <div class="form-row">
                 <label>
-                  Title
-                  <input name="title" type="text" maxlength="90" placeholder="Golden hour set" required>
-                </label>
-                <label>
-                  Artist
-                  <input name="artist" type="text" maxlength="90" placeholder="Steve Vai">
-                </label>
-              </div>
-              <div class="form-row">
-                <label>
                   Category
-                  <select name="category" required>
+                  <select id="uploadCategory" name="category" required>
                     <option value="Live Events">Live Events</option>
                     <option value="Miscellaneous">Miscellaneous</option>
                   </select>
                 </label>
+                <label id="uploadArtistLabel">
+                  <span>Artist / collection</span>
+                  <input id="uploadArtist" name="artist" type="text" maxlength="90" placeholder="Steve Vai" list="uploadArtistOptions" required>
+                  <datalist id="uploadArtistOptions"></datalist>
+                </label>
               </div>
               <label>
-                Caption
-                <textarea name="caption" rows="4" maxlength="280" placeholder="Venue, event, location, street, landscape, sky, lighting, or atmosphere note."></textarea>
+                Title / subject
+                <input name="title" type="text" maxlength="90" placeholder="Philip Bynoe" required>
+              </label>
+              <label>
+                Caption / location
+                <textarea name="caption" rows="4" maxlength="280" placeholder="The Complex Salt Lake City"></textarea>
               </label>
               <label class="check">
                 <input name="featured" type="checkbox">
@@ -215,6 +214,7 @@
             <p>Live event, concert, street, landscape, and sky photographer based in Edinburgh, Scotland.</p>
             <a href="mailto:fzbassman@yahoo.com">fzbassman@yahoo.com</a>
             <a href="tel:+447956086098">+44 7956 086098</a>
+            <a href="tel:+18014556696">+1 (801) 455-6696</a>
           </aside>
         </div>
       </section>
@@ -222,7 +222,7 @@
 
     <footer class="footer">
       <span>Eric Wallengren Photography</span>
-      <span>Edinburgh, Scotland &middot; <a href="mailto:fzbassman@yahoo.com">fzbassman@yahoo.com</a> &middot; <a href="tel:+447956086098">+44 7956 086098</a></span>
+      <span>Edinburgh, Scotland &middot; <a href="mailto:fzbassman@yahoo.com">fzbassman@yahoo.com</a> &middot; <a href="tel:+447956086098">+44 7956 086098</a> &middot; <a href="tel:+18014556696">+1 (801) 455-6696</a></span>
     </footer>
 
     <div class="lightbox" id="lightbox" aria-hidden="true">
